@@ -1541,4 +1541,185 @@
         document.getElementById(id).classList.remove("open");
       }
 
-      var logoTapCount = 0
+    var logoTapCount = 0;
+      var logoTapTimer = null;
+      document.getElementById("header-left").addEventListener("click", function () {
+        if (state.screen !== "home") {
+          playTapSound();
+          if (state.screen === "composer") {
+            goToScreen("profile");
+          } else {
+            goToScreen("home");
+          }
+          return;
+        }
+        logoTapCount++;
+        clearTimeout(logoTapTimer);
+        logoTapTimer = setTimeout(function () { logoTapCount = 0; }, 550);
+        if (logoTapCount >= 3) {
+          logoTapCount = 0;
+          renderCrewToggles();
+          openModal("crew-modal");
+        }
+      });
+
+      document.getElementById("lang-btn").addEventListener("click", function () {
+        playTapSound();
+        renderLanguageModal();
+        openModal("lang-modal");
+      });
+
+      document.getElementById("lang-modal").addEventListener("click", function (e) {
+        if (e.target === this) closeModal("lang-modal");
+      });
+
+      document.getElementById("crew-modal").addEventListener("click", function (e) {
+        if (e.target === this) closeModal("crew-modal");
+      });
+
+      document.getElementById("close-crew-btn").addEventListener("click", function () {
+        closeModal("crew-modal");
+      });
+
+      document.getElementById("push-banner").addEventListener("click", function () {
+        this.classList.remove("show");
+        playTapSound();
+        goToScreen("profile");
+      });
+
+      document.getElementById("discreet-ping").addEventListener("click", function () {
+        triggerNotification();
+      });
+
+      document.getElementById("open-composer-btn").addEventListener("click", function () {
+        playTapSound();
+        goToScreen("composer");
+      });
+
+      document.getElementById("review-textarea").addEventListener("click", function () {
+        if (state.scriptedMode && state.draftText.length < SCRIPTED_REVIEW_TEXT.length) {
+          this.blur();
+          runScriptedAutoType();
+        }
+      });
+
+      document.getElementById("review-textarea").addEventListener("input", function () {
+        state.draftText = this.value;
+        saveState();
+      });
+
+      document.getElementById("submit-review-btn").addEventListener("click", function () {
+        clearInterval(autoTypeTimer);
+        isAutoTyping = false;
+        if (!state.draftText.trim()) {
+          state.draftText = SCRIPTED_REVIEW_TEXT;
+        }
+        state.postedZeroReview = true;
+        saveState();
+        playPostThud();
+        goToScreen("profile");
+        showToast("Review posted: 0/10");
+      });
+
+      document.getElementById("cancel-composer-btn").addEventListener("click", function () {
+        playTapSound();
+        goToScreen("profile");
+      });
+
+      document.getElementById("crew-ping-now").addEventListener("click", function () {
+        closeModal("crew-modal");
+        triggerNotification();
+      });
+
+      document.getElementById("crew-ping-3s").addEventListener("click", function () {
+        closeModal("crew-modal");
+        showToast("Notification in 3s...");
+        clearTimeout(pingDelayTimer);
+        pingDelayTimer = setTimeout(triggerNotification, 3000);
+      });
+
+      document.getElementById("crew-go-home").addEventListener("click", function () {
+        closeModal("crew-modal");
+        goToScreen("home");
+      });
+
+      document.getElementById("crew-go-profile").addEventListener("click", function () {
+        closeModal("crew-modal");
+        goToScreen("profile");
+      });
+
+      document.getElementById("crew-go-composer").addEventListener("click", function () {
+        closeModal("crew-modal");
+        goToScreen("composer");
+      });
+
+      document.getElementById("crew-reset").addEventListener("click", function () {
+        clearTimeout(pingDelayTimer);
+        clearInterval(autoTypeTimer);
+        isAutoTyping = false;
+        state.screen = "home";
+        state.language = "Español";
+        state.alertTriggered = false;
+        state.postedZeroReview = false;
+        state.selectedScore = 0;
+        state.draftText = "";
+        saveState();
+        document.getElementById("push-banner").classList.remove("show");
+        closeModal("crew-modal");
+        goToScreen("home");
+        showToast("Reset for Next Take");
+      });
+
+      document.getElementById("crew-toggle-scripted").addEventListener("click", function () {
+        state.scriptedMode = !state.scriptedMode;
+        saveState();
+        renderCrewToggles();
+      });
+
+      document.getElementById("crew-toggle-sound").addEventListener("click", function () {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        renderCrewToggles();
+      });
+
+      document.getElementById("crew-upload-photo").addEventListener("click", function () {
+        document.getElementById("photo-file-input").click();
+      });
+
+      document.getElementById("photo-file-input").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          customPhotoDataUrl = ev.target.result;
+          savePhotoToDB(customPhotoDataUrl, function () {
+            renderHomeAlertSlot();
+            renderProfile();
+            showToast("Local photo saved offline");
+          });
+        };
+        reader.readAsDataURL(file);
+        this.value = "";
+      });
+
+      document.getElementById("crew-clear-photo").addEventListener("click", function () {
+        customPhotoDataUrl = null;
+        clearPhotoFromDB(function () {
+          renderHomeAlertSlot();
+          renderProfile();
+          showToast("Using GitHub ./mike.jpg");
+        });
+      });
+
+      /* =========================================================
+         9. BOOT
+         ========================================================= */
+      loadState();
+      loadPhotoFromDB(function (savedPhoto) {
+        if (savedPhoto) customPhotoDataUrl = savedPhoto;
+        goToScreen(state.screen || "home");
+      });
+    })();
+  </script>
+</body>
+</html>
