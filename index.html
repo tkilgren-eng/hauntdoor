@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b090d" />
+  <meta name="theme-color" content="#07050a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -11,16 +11,17 @@
   <link id="pwa-manifest" rel="manifest" href="" />
   <style>
     :root {
-      --bg: #0b090d;
-      --surface: #15121a;
-      --surface-2: #1e1926;
-      --border: #2c2438;
-      --text: #f4f1f8;
-      --muted: #9c92ad;
-      --accent: #e63946;
-      --accent-glow: rgba(230, 57, 70, 0.35);
-      --gold: #f5b942;
-      --green: #2ecc71;
+      --bg: #07050a;
+      --surface: #120e18;
+      --surface-2: #1b1424;
+      --border: #322442;
+      --bone: #f2eadc;
+      --muted: #9e8fb2;
+      --blood: #d92638;
+      --blood-glow: rgba(217, 38, 56, 0.42);
+      --ecto: #39ff88;
+      --ecto-glow: rgba(57, 255, 136, 0.25);
+      --gold: #f5c04a;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -39,14 +40,26 @@
       width: 100%;
       height: 100%;
       background: var(--bg);
-      color: var(--text);
+      color: var(--bone);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       overflow: hidden;
       overscroll-behavior: none;
       touch-action: manipulation;
     }
 
-    /* App Shell */
+    /* Ambient Haunted Mist */
+    @keyframes mistPulse {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 0.9; transform: scale(1.06); }
+    }
+
+    @keyframes eerieFlicker {
+      0%, 94%, 100% { opacity: 1; }
+      95% { opacity: 0.72; }
+      97% { opacity: 0.95; }
+      98% { opacity: 0.65; }
+    }
+
     #app {
       position: relative;
       width: 100%;
@@ -55,8 +68,24 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(57, 255, 136, 0.08), transparent 45%),
+        radial-gradient(circle at 88% 22%, rgba(217, 38, 56, 0.14), transparent 50%),
+        radial-gradient(circle at 50% 95%, rgba(90, 34, 139, 0.18), transparent 55%),
+        var(--bg);
       overflow: hidden;
+    }
+
+    /* Subtle Cobweb Corner Overlay */
+    .cobweb-tr {
+      position: fixed;
+      top: var(--safe-top);
+      right: 0;
+      width: 96px;
+      height: 96px;
+      pointer-events: none;
+      opacity: 0.16;
+      z-index: 25;
     }
 
     /* Top Header */
@@ -65,8 +94,9 @@
       align-items: center;
       justify-content: space-between;
       padding: calc(12px + var(--safe-top)) 14px 12px;
-      background: rgba(11, 9, 13, 0.94);
+      background: rgba(9, 6, 13, 0.92);
       border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
       z-index: 20;
       flex-shrink: 0;
     }
@@ -74,49 +104,54 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       cursor: pointer;
     }
 
     .brand-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #e63946, #7a1220);
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #220b12, #5e0d19);
+      border: 1px solid rgba(217, 38, 56, 0.65);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 12px var(--accent-glow);
+      box-shadow: 0 0 14px var(--blood-glow);
     }
 
     .brand-name {
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-      color: #fff;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--bone);
+      text-shadow: 0 0 10px rgba(217, 38, 56, 0.45);
+      animation: eerieFlicker 9s infinite;
     }
 
     .brand-name span {
-      color: var(--accent);
+      color: var(--blood);
     }
 
     .lang-pill {
       display: flex;
       align-items: center;
       gap: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
+      background: #171120;
+      border: 1px solid #412f57;
+      color: var(--bone);
       padding: 7px 11px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      box-shadow: inset 0 0 8px rgba(57, 255, 136, 0.08);
     }
 
     .lang-pill:active {
       transform: scale(0.96);
-      background: #282133;
+      background: #231930;
     }
 
     .back-btn {
@@ -125,9 +160,9 @@
       gap: 6px;
       background: none;
       border: none;
-      color: var(--text);
+      color: var(--bone);
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 4px 6px 4px 0;
       cursor: pointer;
     }
@@ -139,7 +174,7 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
-      padding: 14px 14px calc(24px + var(--safe-bottom));
+      padding: 14px 14px calc(26px + var(--safe-bottom));
     }
 
     .screen.active {
@@ -151,7 +186,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--surface);
+      background: rgba(18, 14, 24, 0.92);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
@@ -163,32 +198,36 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      color: var(--text);
+      color: var(--bone);
       font-weight: 600;
     }
 
     .live-dot {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green);
+      background: var(--ecto);
+      box-shadow: 0 0 10px var(--ecto);
+      animation: mistPulse 2.4s ease-in-out infinite;
     }
 
     .loc-tag {
       font-size: 11px;
-      color: var(--muted);
-      background: var(--surface-2);
+      color: var(--ecto);
+      background: rgba(57, 255, 136, 0.1);
+      border: 1px solid rgba(57, 255, 136, 0.3);
       padding: 3px 8px;
       border-radius: 999px;
+      font-weight: 700;
     }
 
     /* Section Header */
     .sec-title {
-      font-size: 12px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 13px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.9px;
+      letter-spacing: 1.2px;
       color: var(--muted);
       margin: 14px 2px 10px;
       display: flex;
@@ -198,12 +237,12 @@
 
     /* Alert Card (Featured Medium) */
     .alert-card {
-      background: linear-gradient(145deg, #24131a, #17121e);
-      border: 1px solid rgba(230, 57, 70, 0.55);
+      background: linear-gradient(145deg, #2a0d14, #140d1c);
+      border: 1px solid rgba(217, 38, 56, 0.72);
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 0 24px rgba(217, 38, 56, 0.25);
       cursor: pointer;
     }
 
@@ -215,13 +254,13 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(230, 57, 70, 0.2);
-      color: #ff6b76;
-      border: 1px solid rgba(230, 57, 70, 0.4);
+      background: rgba(217, 38, 56, 0.22);
+      color: #ff7a86;
+      border: 1px solid rgba(217, 38, 56, 0.55);
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.6px;
-      padding: 4px 8px;
+      letter-spacing: 0.7px;
+      padding: 4px 9px;
       border-radius: 6px;
       margin-bottom: 10px;
     }
@@ -233,13 +272,14 @@
     }
 
     .avatar-sm {
-      width: 56px;
-      height: 56px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
       border: 2px solid var(--gold);
       overflow: hidden;
       flex-shrink: 0;
-      background: #23202a;
+      background: #1d1824;
+      box-shadow: 0 0 12px rgba(245, 192, 74, 0.3);
     }
 
     .avatar-sm img, .avatar-lg img {
@@ -250,9 +290,11 @@
     }
 
     .alert-info h3 {
+      font-family: Georgia, "Times New Roman", serif;
       margin: 0 0 3px;
-      font-size: 17px;
-      font-weight: 800;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--bone);
     }
 
     .alert-info p {
@@ -270,9 +312,10 @@
 
     /* Feed Cards */
     .feed-card {
-      background: var(--surface);
+      background: rgba(18, 14, 24, 0.9);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-left: 3px solid #473063;
+      border-radius: 12px;
       padding: 13px;
       margin-bottom: 11px;
     }
@@ -286,8 +329,8 @@
 
     .feed-author {
       font-size: 13px;
-      font-weight: 700;
-      color: #fff;
+      font-weight: 800;
+      color: var(--ecto);
     }
 
     .feed-time {
@@ -298,8 +341,8 @@
     .feed-body {
       margin: 0 0 8px;
       font-size: 14px;
-      line-height: 1.4;
-      color: #dcd5e8;
+      line-height: 1.42;
+      color: #e4dce9;
     }
 
     .feed-meta {
@@ -311,45 +354,49 @@
 
     /* Medium Profile / Product Review Page */
     .profile-hero {
-      background: linear-gradient(180deg, #1b1524 0%, #131019 100%);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px 16px;
+      position: relative;
+      background: linear-gradient(180deg, #1b1124 0%, #100b16 100%);
+      border: 1px solid #442f5c;
+      border-radius: 26px 26px 16px 16px;
+      padding: 20px 16px 18px;
       text-align: center;
       margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
     }
 
     .avatar-lg {
-      width: 108px;
-      height: 108px;
+      width: 112px;
+      height: 112px;
       border-radius: 50%;
       border: 3px solid var(--gold);
       margin: 0 auto 12px;
       overflow: hidden;
-      box-shadow: 0 0 22px rgba(245, 185, 66, 0.28);
-      background: #23202a;
+      box-shadow: 0 0 26px rgba(245, 192, 74, 0.32), 0 0 10px rgba(57, 255, 136, 0.2);
+      background: #1d1824;
     }
 
     .verified-chip {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      background: rgba(245, 185, 66, 0.14);
+      background: rgba(245, 192, 74, 0.14);
       color: var(--gold);
-      border: 1px solid rgba(245, 185, 66, 0.4);
+      border: 1px solid rgba(245, 192, 74, 0.45);
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.7px;
-      padding: 4px 10px;
+      letter-spacing: 0.8px;
+      padding: 4px 11px;
       border-radius: 999px;
       margin-bottom: 8px;
     }
 
     .profile-name {
+      font-family: Georgia, "Times New Roman", serif;
       margin: 0 0 4px;
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: var(--bone);
     }
 
     .profile-sub {
@@ -376,6 +423,7 @@
       font-size: 20px;
       color: var(--gold);
       letter-spacing: 2px;
+      text-shadow: 0 0 10px rgba(245, 192, 74, 0.35);
     }
 
     .rating-count {
@@ -384,9 +432,9 @@
     }
 
     .eta-banner {
-      background: rgba(230, 57, 70, 0.14);
-      border: 1px solid rgba(230, 57, 70, 0.4);
-      color: #ff858e;
+      background: rgba(217, 38, 56, 0.16);
+      border: 1px solid rgba(217, 38, 56, 0.5);
+      color: #ff8c96;
       border-radius: 10px;
       padding: 9px 12px;
       font-size: 13px;
@@ -412,7 +460,7 @@
     .spec-val {
       font-size: 14px;
       font-weight: 800;
-      color: var(--gold);
+      color: var(--ecto);
     }
 
     .spec-lbl {
@@ -420,21 +468,21 @@
       color: var(--muted);
       margin-top: 2px;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
     }
 
     .btn-primary {
       width: 100%;
       padding: 13px 16px;
-      border: none;
+      border: 1px solid #ff5c6c;
       border-radius: 12px;
-      background: linear-gradient(135deg, #e63946, #b81d2a);
+      background: linear-gradient(135deg, #c81d2d, #7a0e19);
       color: #fff;
       font-size: 15px;
       font-weight: 800;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.3px;
       cursor: pointer;
-      box-shadow: 0 4px 16px var(--accent-glow);
+      box-shadow: 0 4px 18px var(--blood-glow);
     }
 
     .btn-primary:active {
@@ -447,7 +495,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       background: var(--surface-2);
-      color: var(--text);
+      color: var(--bone);
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
@@ -455,7 +503,7 @@
 
     /* Review Cards */
     .review-card {
-      background: var(--surface);
+      background: rgba(18, 14, 24, 0.92);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
@@ -463,9 +511,9 @@
     }
 
     .review-card.zero-review {
-      background: linear-gradient(145deg, #2b1015, #180d12);
-      border: 2px solid #e63946;
-      box-shadow: 0 0 22px rgba(230, 57, 70, 0.35);
+      background: linear-gradient(145deg, #330b12, #18090e);
+      border: 2px solid var(--blood);
+      box-shadow: 0 0 26px rgba(217, 38, 56, 0.45);
     }
 
     .review-top {
@@ -478,7 +526,7 @@
     .reviewer-name {
       font-size: 14px;
       font-weight: 800;
-      color: #fff;
+      color: var(--bone);
     }
 
     .review-stars {
@@ -489,24 +537,25 @@
 
     .zero-badge {
       display: inline-block;
-      background: #e63946;
+      background: var(--blood);
       color: #fff;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 900;
-      padding: 3px 10px;
+      padding: 3px 11px;
       border-radius: 8px;
       letter-spacing: 0.5px;
+      box-shadow: 0 0 12px var(--blood-glow);
     }
 
     .review-text {
       margin: 6px 0 6px;
       font-size: 15px;
-      line-height: 1.4;
-      color: #ede8f5;
+      line-height: 1.42;
+      color: #e9e2f0;
     }
 
     .review-card.zero-review .review-text {
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 700;
       color: #fff;
     }
@@ -519,14 +568,15 @@
     /* Review Composer Screen */
     .composer-card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid #442f5c;
       border-radius: 18px;
       padding: 16px;
     }
 
     .composer-title {
-      font-size: 18px;
-      font-weight: 800;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      font-weight: 700;
       margin: 0 0 4px;
     }
 
@@ -548,24 +598,25 @@
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-2);
-      color: var(--text);
+      color: var(--bone);
       font-size: 15px;
       font-weight: 800;
       cursor: pointer;
     }
 
     .score-btn.selected {
-      background: var(--accent);
+      background: var(--blood);
       border-color: #ff6b76;
       color: #fff;
-      box-shadow: 0 0 12px var(--accent-glow);
+      box-shadow: 0 0 14px var(--blood-glow);
     }
 
     .score-display {
       text-align: center;
-      font-size: 28px;
+      font-size: 30px;
       font-weight: 900;
-      color: var(--accent);
+      color: var(--blood);
+      text-shadow: 0 0 14px var(--blood-glow);
       margin-bottom: 14px;
       letter-spacing: 0.5px;
     }
@@ -573,7 +624,7 @@
     .review-input {
       width: 100%;
       min-height: 110px;
-      background: #0e0b12;
+      background: #0a070f;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
@@ -589,7 +640,7 @@
 
     .review-input:focus {
       outline: none;
-      border-color: var(--accent);
+      border-color: var(--blood);
     }
 
     /* Android Push Notification Banner */
@@ -600,11 +651,11 @@
       transform: translate(-50%, -150%);
       width: calc(100% - 20px);
       max-width: 456px;
-      background: rgba(26, 21, 33, 0.98);
-      border: 1px solid rgba(230, 57, 70, 0.7);
+      background: rgba(20, 12, 26, 0.98);
+      border: 1px solid rgba(217, 38, 56, 0.8);
       border-radius: 16px;
       padding: 12px 14px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8), 0 0 18px var(--blood-glow);
       z-index: 100;
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
       cursor: pointer;
@@ -629,7 +680,7 @@
       gap: 6px;
       font-weight: 800;
       color: #ff6b76;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
     }
 
     .push-title {
@@ -648,7 +699,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.76);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -663,7 +714,7 @@
       width: 100%;
       max-width: 480px;
       background: var(--surface);
-      border-top: 1px solid var(--border);
+      border-top: 1px solid #442f5c;
       border-radius: 20px 20px 0 0;
       padding: 16px 16px calc(20px + var(--safe-bottom));
       max-height: 82vh;
@@ -674,13 +725,14 @@
       width: 40px;
       height: 4px;
       border-radius: 99px;
-      background: #3d334c;
+      background: #48385c;
       margin: 0 auto 14px;
     }
 
     .sheet-title {
-      font-size: 16px;
-      font-weight: 800;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 17px;
+      font-weight: 700;
       margin: 0 0 12px;
       display: flex;
       align-items: center;
@@ -694,7 +746,7 @@
       justify-content: space-between;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      color: var(--text);
+      color: var(--bone);
       padding: 13px 14px;
       border-radius: 12px;
       font-size: 15px;
@@ -704,8 +756,8 @@
     }
 
     .lang-option.active {
-      border-color: var(--accent);
-      background: rgba(230, 57, 70, 0.14);
+      border-color: var(--blood);
+      background: rgba(217, 38, 56, 0.16);
     }
 
     /* Crew Drawer Buttons */
@@ -728,15 +780,15 @@
     }
 
     .crew-btn.danger {
-      background: rgba(230, 57, 70, 0.2);
-      border-color: var(--accent);
+      background: rgba(217, 38, 56, 0.22);
+      border-color: var(--blood);
       color: #ff858e;
     }
 
     .crew-btn.active-toggle {
-      background: rgba(46, 204, 113, 0.2);
-      border-color: var(--green);
-      color: #6ff7a7;
+      background: rgba(57, 255, 136, 0.16);
+      border-color: var(--ecto);
+      color: #7dffb0;
     }
 
     /* Subtle discreet trigger dot on home screen */
@@ -770,8 +822,8 @@
       bottom: calc(24px + var(--safe-bottom));
       left: 50%;
       transform: translate(-50%, 100px);
-      background: #231d2d;
-      border: 1px solid var(--border);
+      background: #22172e;
+      border: 1px solid #4d3766;
       color: #fff;
       padding: 10px 16px;
       border-radius: 999px;
@@ -789,12 +841,20 @@
 </head>
 <body>
   <div id="app">
+    <!-- Subtle Cobweb Accent -->
+    <svg class="cobweb-tr" viewBox="0 0 100 100" fill="none" stroke="#c9b8de" stroke-width="1">
+      <path d="M100 0 L0 0 M100 0 L100 100 M100 0 L15 28 M100 0 L38 62 M100 0 L70 86"/>
+      <path d="M78 0 Q72 14 78 24 Q88 30 100 26"/>
+      <path d="M52 0 Q46 24 58 44 Q74 56 100 52"/>
+      <path d="M24 0 Q20 38 40 64 Q64 82 100 78"/>
+    </svg>
+
     <!-- Top Bar -->
     <header class="top-bar">
       <div id="header-left" class="brand" role="button" aria-label="HauntDoor">
         <div class="brand-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#f2eadc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v11l3-2.5 2.5 2.5L12 18.5l2.5 2.5L17 18.5l3 2.5V10a8 8 0 0 0-8-8z"/>
           </svg>
         </div>
         <div class="brand-name">Haunt<span>Door</span></div>
@@ -814,19 +874,19 @@
           <span class="live-dot"></span>
           <span>1977 Banana House • Sector 4</span>
         </div>
-        <span class="loc-tag">2 Spirits Online</span>
+        <span class="loc-tag">2 Spirits Fading</span>
       </div>
 
       <div id="home-alert-slot"></div>
 
       <div class="sec-title">
-        <span>Neighborhood Activity</span>
-        <span>Nearby</span>
+        <span>Spectral Activity</span>
+        <span>Nearby Crypts</span>
       </div>
 
       <div class="feed-card">
         <div class="feed-head">
-          <span class="feed-author">Poltergeist_Pete</span>
+          <span class="feed-author">☠️ Poltergeist_Pete</span>
           <span class="feed-time">12m ago</span>
         </div>
         <p class="feed-body">Heads up: real estate agent just showed the Elm St. duplex. Buyers didn't even flinch when I rattled the radiator. Rough market out here.</p>
@@ -838,7 +898,7 @@
 
       <div class="feed-card">
         <div class="feed-head">
-          <span class="feed-author">Victorian_Child_99</span>
+          <span class="feed-author">🕯️ Victorian_Child_99</span>
           <span class="feed-time">41m ago</span>
         </div>
         <p class="feed-body">Anyone know a good vocal coach? My hallway giggling is starting to sound more like asthma.</p>
@@ -850,7 +910,7 @@
 
       <div class="feed-card">
         <div class="feed-head">
-          <span class="feed-author">Basement_Banshee</span>
+          <span class="feed-author">🩸 Basement_Banshee</span>
           <span class="feed-time">2h ago</span>
         </div>
         <p class="feed-body">ALERT: Teenagers with a Ouija board on 4th Ave. False alarm—they spelled "pizza" and left.</p>
@@ -877,7 +937,7 @@
           <span class="rating-count" id="review-count-label">(128 Reviews)</span>
         </div>
 
-        <div class="eta-banner">📍 INCOMING: 5 mins away — 1977 Banana House</div>
+        <div class="eta-banner">🩸 INCOMING: 5 mins away — 1977 Banana House</div>
 
         <div class="specs-grid">
           <div class="spec-box">
@@ -894,7 +954,7 @@
           </div>
         </div>
 
-        <button id="open-composer-btn" class="btn-primary" type="button">Leave a Review</button>
+        <button id="open-composer-btn" class="btn-primary" type="button">☠️ Leave a Review</button>
       </div>
 
       <div class="sec-title">
@@ -911,7 +971,7 @@
         <h2 class="composer-title">Rate Mike Raftey</h2>
         <p class="composer-sub">Warn other neighborhood spirits about this medium.</p>
 
-        <div class="score-display" id="score-display">0 / 10</div>
+        <div class="score-display" id="score-display">☠️ 0 / 10</div>
 
         <div class="score-picker" id="score-picker"></div>
 
@@ -931,7 +991,7 @@
   <!-- Android-style Push Notification -->
   <div id="push-banner" role="button" aria-label="Incoming Medium Notification">
     <div class="push-head">
-      <span class="push-app">👻 HAUNTDOOR • ALERT</span>
+      <span class="push-app">👻 HAUNTDOOR • SPECTRAL ALERT</span>
       <span>now</span>
     </div>
     <div class="push-title">INCOMING MEDIUM — 5 mins out</div>
@@ -975,10 +1035,10 @@
         <button id="crew-toggle-sound" class="crew-btn active-toggle" type="button">Sound: ON</button>
       </div>
 
-      <div class="sec-title">Mike Raftey Photo (Saved Offline)</div>
+      <div class="sec-title">Mike Raftey Photo (Default: ./mike.jpg)</div>
       <div class="crew-grid">
-        <button id="crew-upload-photo" class="crew-btn" type="button">📷 Upload Photo</button>
-        <button id="crew-clear-photo" class="crew-btn" type="button">Reset Photo</button>
+        <button id="crew-upload-photo" class="crew-btn" type="button">📷 Override Local</button>
+        <button id="crew-clear-photo" class="crew-btn" type="button">Use GitHub Photo</button>
       </div>
       <input id="photo-file-input" type="file" accept="image/*" style="display:none;" />
     </div>
@@ -997,12 +1057,12 @@
           short_name: "HauntDoor",
           start_url: ".",
           display: "standalone",
-          background_color: "#0b090d",
-          theme_color: "#0b090d",
+          background_color: "#07050a",
+          theme_color: "#07050a",
           icons: [
             {
               src: "data:image/svg+xml;utf8," + encodeURIComponent(
-                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#e63946"/><path d="M96 36a52 52 0 0 0-52 52v68l18-16 17 16 17-16 17 16 17-16 18 16V88a52 52 0 0 0-52-52zm-18 46a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm36 0a8 8 0 1 1 0 16 8 8 0 0 1 0-16z" fill="#fff"/></svg>'
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#5e0d19"/><path d="M96 36a52 52 0 0 0-52 52v68l18-16 17 16 17-16 17 16 17-16 18 16V88a52 52 0 0 0-52-52zm-18 46a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm36 0a8 8 0 1 1 0 16 8 8 0 0 1 0-16z" fill="#f2eadc"/></svg>'
               ),
               sizes: "192x192",
               type: "image/svg+xml"
@@ -1016,7 +1076,8 @@
       /* =========================================================
          2. CONSTANTS & DEFAULT DATA
          ========================================================= */
-      var STORAGE_KEY = "hauntdoor_prop_v1";
+      var STORAGE_KEY = "hauntdoor_prop_v2";
+      var HOSTED_MIKE_PHOTO = "./mike.jpg";
       var SCRIPTED_REVIEW_TEXT = "Dude is clearly blind. Literally hell.";
       var LANGUAGES = [
         "Español",
@@ -1034,32 +1095,28 @@
           author: "Attic_Abigail",
           stars: 5,
           text: "Sensed my grandmother's cat from the driveway. Uncanny third eye. 10/10 would haunt again.",
-          date: "2 days ago",
-          isZero: false
+          date: "2 days ago"
         },
         {
           id: "r2",
           author: "ShadowMan_84",
           stars: 5,
           text: "He looked at my hallway and immediately wept. Finally a real professional who respects the craft.",
-          date: "5 days ago",
-          isZero: false
+          date: "5 days ago"
         },
         {
           id: "r3",
           author: "Cellar_Dweller",
           stars: 5,
           text: "Walked in, felt my cold spot in 3 seconds flat, and gave me full screen time with his camera crew.",
-          date: "1 week ago",
-          isZero: false
+          date: "1 week ago"
         },
         {
           id: "r4",
           author: "Mirror_Mary",
           stars: 5,
           text: "Five stars. Every single review is legit. If Mike Raftey is headed to your house, you're saved.",
-          date: "2 weeks ago",
-          isZero: false
+          date: "2 weeks ago"
         }
       ];
 
@@ -1082,7 +1139,7 @@
          3. STATE MANAGEMENT (localStorage)
          ========================================================= */
       var state = {
-        screen: "home", // home | profile | composer
+        screen: "home",
         language: "Español",
         alertTriggered: false,
         postedZeroReview: false,
@@ -1116,7 +1173,7 @@
       window.addEventListener("pagehide", saveState);
 
       /* =========================================================
-         4. INDEXEDDB FOR MIKE RAFTEY PHOTO
+         4. INDEXEDDB + HOSTED ./mike.jpg FALLBACK
          ========================================================= */
       var DB_NAME = "HauntDoorMediaDB";
       var STORE_NAME = "photos";
@@ -1166,8 +1223,9 @@
         });
       }
 
-      function getAvatarSrc() {
-        return customPhotoDataUrl || FALLBACK_AVATAR_SVG;
+      function buildAvatarImgHtml() {
+        var src = customPhotoDataUrl || HOSTED_MIKE_PHOTO;
+        return '<img src="' + src + '" alt="Mike Raftey" onerror="this.onerror=null;this.src=\'' + FALLBACK_AVATAR_SVG + '\';" />';
       }
 
       /* =========================================================
@@ -1192,19 +1250,19 @@
           var ctx = getAudioCtx();
           if (!ctx) return;
           var now = ctx.currentTime;
-          var notes = [587.33, 880, 659.25];
+          var notes = [523.25, 783.99, 622.25]; // eerie minor chime
           notes.forEach(function (freq, idx) {
             var osc = ctx.createOscillator();
             var gain = ctx.createGain();
             osc.type = "triangle";
-            osc.frequency.setValueAtTime(freq, now + idx * 0.09);
-            gain.gain.setValueAtTime(0.001, now + idx * 0.09);
-            gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.09 + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.35);
+            osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.1 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.42);
             osc.connect(gain);
             gain.connect(ctx.destination);
-            osc.start(now + idx * 0.09);
-            osc.stop(now + idx * 0.09 + 0.36);
+            osc.start(now + idx * 0.1);
+            osc.stop(now + idx * 0.1 + 0.44);
           });
         } catch (e) {}
       }
@@ -1218,8 +1276,8 @@
           var osc = ctx.createOscillator();
           var gain = ctx.createGain();
           osc.type = "sine";
-          osc.frequency.setValueAtTime(420, now);
-          osc.frequency.exponentialRampToValueAtTime(220, now + 0.04);
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.045);
           gain.gain.setValueAtTime(0.08, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
           osc.connect(gain);
@@ -1238,14 +1296,14 @@
           var osc = ctx.createOscillator();
           var gain = ctx.createGain();
           osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(160, now);
-          osc.frequency.exponentialRampToValueAtTime(62, now + 0.18);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.frequency.setValueAtTime(145, now);
+          osc.frequency.exponentialRampToValueAtTime(52, now + 0.22);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
           osc.connect(gain);
           gain.connect(ctx.destination);
           osc.start(now);
-          osc.stop(now + 0.22);
+          osc.stop(now + 0.25);
         } catch (e) {}
       }
 
@@ -1271,13 +1329,12 @@
         if (state.screen === "home") {
           left.innerHTML =
             '<div class="brand-icon">' +
-            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
-            '<path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/>' +
+            '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#f2eadc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v11l3-2.5 2.5 2.5L12 18.5l2.5 2.5L17 18.5l3 2.5V10a8 8 0 0 0-8-8z"/>' +
             '</svg></div><div class="brand-name">Haunt<span>Door</span></div>';
           langBtn.style.display = "flex";
         } else {
-          left.innerHTML =
-            '<button class="back-btn" type="button">← Back</button>';
+          left.innerHTML = '<button class="back-btn" type="button">← Back</button>';
           langBtn.style.display = "none";
         }
       }
@@ -1290,9 +1347,9 @@
         }
         slot.innerHTML =
           '<div class="alert-card" id="open-mike-card">' +
-            '<div class="alert-badge">● INCOMING MEDIUM • 5 MINS OUT</div>' +
+            '<div class="alert-badge">🩸 INCOMING MEDIUM • 5 MINS OUT</div>' +
             '<div class="alert-row">' +
-              '<div class="avatar-sm"><img src="' + getAvatarSrc() + '" alt="Mike Raftey" /></div>' +
+              '<div class="avatar-sm">' + buildAvatarImgHtml() + '</div>' +
               '<div class="alert-info">' +
                 '<h3>Mike Raftey</h3>' +
                 '<p>Headed to 1977 Banana House</p>' +
@@ -1310,8 +1367,7 @@
       }
 
       function renderProfile() {
-        document.getElementById("profile-avatar-lg").innerHTML =
-          '<img src="' + getAvatarSrc() + '" alt="Mike Raftey" />';
+        document.getElementById("profile-avatar-lg").innerHTML = buildAvatarImgHtml();
 
         var list = document.getElementById("reviews-list");
         var html = "";
@@ -1321,7 +1377,7 @@
           html +=
             '<div class="review-card zero-review">' +
               '<div class="review-top">' +
-                '<span class="reviewer-name">BananaHouse_Bro1</span>' +
+                '<span class="reviewer-name">☠️ BananaHouse_Bro1</span>' +
                 '<span class="zero-badge">0 / 10</span>' +
               '</div>' +
               '<p class="review-text">' + escapeHtml(state.draftText || SCRIPTED_REVIEW_TEXT) + '</p>' +
@@ -1335,7 +1391,7 @@
           html +=
             '<div class="review-card">' +
               '<div class="review-top">' +
-                '<span class="reviewer-name">' + escapeHtml(r.author) + '</span>' +
+                '<span class="reviewer-name">👻 ' + escapeHtml(r.author) + '</span>' +
                 '<span class="review-stars">★★★★★</span>' +
               '</div>' +
               '<p class="review-text">' + escapeHtml(r.text) + '</p>' +
@@ -1354,7 +1410,7 @@
           html += '<button class="' + cls + '" data-score="' + i + '" type="button">' + i + '</button>';
         }
         picker.innerHTML = html;
-        document.getElementById("score-display").textContent = state.selectedScore + " / 10";
+        document.getElementById("score-display").textContent = "☠️ " + state.selectedScore + " / 10";
         document.getElementById("review-textarea").value = state.draftText;
 
         var btns = picker.querySelectorAll(".score-btn");
@@ -1485,194 +1541,4 @@
         document.getElementById(id).classList.remove("open");
       }
 
-      // Header left: Back button OR Triple-tap Logo for Crew Drawer
-      var logoTapCount = 0;
-      var logoTapTimer = null;
-      document.getElementById("header-left").addEventListener("click", function () {
-        if (state.screen !== "home") {
-          playTapSound();
-          if (state.screen === "composer") {
-            goToScreen("profile");
-          } else {
-            goToScreen("home");
-          }
-          return;
-        }
-        logoTapCount++;
-        clearTimeout(logoTapTimer);
-        logoTapTimer = setTimeout(function () { logoTapCount = 0; }, 550);
-        if (logoTapCount >= 3) {
-          logoTapCount = 0;
-          renderCrewToggles();
-          openModal("crew-modal");
-        }
-      });
-
-      // Language selector
-      document.getElementById("lang-btn").addEventListener("click", function () {
-        playTapSound();
-        renderLanguageModal();
-        openModal("lang-modal");
-      });
-
-      document.getElementById("lang-modal").addEventListener("click", function (e) {
-        if (e.target === this) closeModal("lang-modal");
-      });
-
-      document.getElementById("crew-modal").addEventListener("click", function (e) {
-        if (e.target === this) closeModal("crew-modal");
-      });
-
-      document.getElementById("close-crew-btn").addEventListener("click", function () {
-        closeModal("crew-modal");
-      });
-
-      // Push notification tap -> Mike Raftey profile
-      document.getElementById("push-banner").addEventListener("click", function () {
-        this.classList.remove("show");
-        playTapSound();
-        goToScreen("profile");
-      });
-
-      // Discreet bottom-right dot on home screen triggers notification
-      document.getElementById("discreet-ping").addEventListener("click", function () {
-        triggerNotification();
-      });
-
-      // Profile -> Composer
-      document.getElementById("open-composer-btn").addEventListener("click", function () {
-        playTapSound();
-        goToScreen("composer");
-      });
-
-      // Composer textarea tap -> Auto-type if scriptedMode ON
-      document.getElementById("review-textarea").addEventListener("click", function () {
-        if (state.scriptedMode && state.draftText.length < SCRIPTED_REVIEW_TEXT.length) {
-          this.blur();
-          runScriptedAutoType();
-        }
-      });
-
-      document.getElementById("review-textarea").addEventListener("input", function () {
-        state.draftText = this.value;
-        saveState();
-      });
-
-      // Submit 0/10 Review
-      document.getElementById("submit-review-btn").addEventListener("click", function () {
-        clearInterval(autoTypeTimer);
-        isAutoTyping = false;
-        if (!state.draftText.trim()) {
-          state.draftText = SCRIPTED_REVIEW_TEXT;
-        }
-        state.postedZeroReview = true;
-        saveState();
-        playPostThud();
-        goToScreen("profile");
-        showToast("Review posted: 0/10");
-      });
-
-      document.getElementById("cancel-composer-btn").addEventListener("click", function () {
-        playTapSound();
-        goToScreen("profile");
-      });
-
-      // Crew Drawer Actions
-      document.getElementById("crew-ping-now").addEventListener("click", function () {
-        closeModal("crew-modal");
-        triggerNotification();
-      });
-
-      document.getElementById("crew-ping-3s").addEventListener("click", function () {
-        closeModal("crew-modal");
-        showToast("Notification in 3s...");
-        clearTimeout(pingDelayTimer);
-        pingDelayTimer = setTimeout(triggerNotification, 3000);
-      });
-
-      document.getElementById("crew-go-home").addEventListener("click", function () {
-        closeModal("crew-modal");
-        goToScreen("home");
-      });
-
-      document.getElementById("crew-go-profile").addEventListener("click", function () {
-        closeModal("crew-modal");
-        goToScreen("profile");
-      });
-
-      document.getElementById("crew-go-composer").addEventListener("click", function () {
-        closeModal("crew-modal");
-        goToScreen("composer");
-      });
-
-      document.getElementById("crew-reset").addEventListener("click", function () {
-        clearTimeout(pingDelayTimer);
-        clearInterval(autoTypeTimer);
-        isAutoTyping = false;
-        state.screen = "home";
-        state.language = "Español";
-        state.alertTriggered = false;
-        state.postedZeroReview = false;
-        state.selectedScore = 0;
-        state.draftText = "";
-        saveState();
-        document.getElementById("push-banner").classList.remove("show");
-        closeModal("crew-modal");
-        goToScreen("home");
-        showToast("Reset for Next Take");
-      });
-
-      document.getElementById("crew-toggle-scripted").addEventListener("click", function () {
-        state.scriptedMode = !state.scriptedMode;
-        saveState();
-        renderCrewToggles();
-      });
-
-      document.getElementById("crew-toggle-sound").addEventListener("click", function () {
-        state.soundEnabled = !state.soundEnabled;
-        saveState();
-        renderCrewToggles();
-      });
-
-      // Photo Upload -> IndexedDB
-      document.getElementById("crew-upload-photo").addEventListener("click", function () {
-        document.getElementById("photo-file-input").click();
-      });
-
-      document.getElementById("photo-file-input").addEventListener("change", function (e) {
-        var file = e.target.files && e.target.files[0];
-        if (!file) return;
-        var reader = new FileReader();
-        reader.onload = function (ev) {
-          customPhotoDataUrl = ev.target.result;
-          savePhotoToDB(customPhotoDataUrl, function () {
-            renderHomeAlertSlot();
-            renderProfile();
-            showToast("Mike's photo saved offline");
-          });
-        };
-        reader.readAsDataURL(file);
-        this.value = "";
-      });
-
-      document.getElementById("crew-clear-photo").addEventListener("click", function () {
-        customPhotoDataUrl = null;
-        clearPhotoFromDB(function () {
-          renderHomeAlertSlot();
-          renderProfile();
-          showToast("Photo reset to default");
-        });
-      });
-
-      /* =========================================================
-         9. BOOT
-         ========================================================= */
-      loadState();
-      loadPhotoFromDB(function (savedPhoto) {
-        if (savedPhoto) customPhotoDataUrl = savedPhoto;
-        goToScreen(state.screen || "home");
-      });
-    })();
-  </script>
-</body>
-</html>
+      var logoTapCount = 0
