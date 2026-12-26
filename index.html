@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b090d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>HauntDoor</title>
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <style>
+    :root {
+      --bg: #0b090d;
+      --surface: #15121a;
+      --surface-2: #1e1926;
+      --border: #2c2438;
+      --text: #f4f1f8;
+      --muted: #9c92ad;
+      --accent: #e63946;
+      --accent-glow: rgba(230, 57, 70, 0.35);
+      --gold: #f5b942;
+      --green: #2ecc71;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+    }
+
+    /* App Shell */
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(12px + var(--safe-top)) 14px 12px;
+      background: rgba(11, 9, 13, 0.94);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #e63946, #7a1220);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .brand-name {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: #fff;
+    }
+
+    .brand-name span {
+      color: var(--accent);
+    }
+
+    .lang-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lang-pill:active {
+      transform: scale(0.96);
+      background: #282133;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 4px 6px 4px 0;
+      cursor: pointer;
+    }
+
+    /* Main Scroll Area */
+    .screen {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      padding: 14px 14px calc(24px + var(--safe-bottom));
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* Location Pill */
+    .loc-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .loc-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .loc-tag {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    /* Section Header */
+    .sec-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--muted);
+      margin: 14px 2px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Alert Card (Featured Medium) */
+    .alert-card {
+      background: linear-gradient(145deg, #24131a, #17121e);
+      border: 1px solid rgba(230, 57, 70, 0.55);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    .alert-card:active {
+      transform: scale(0.99);
+    }
+
+    .alert-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(230, 57, 70, 0.2);
+      color: #ff6b76;
+      border: 1px solid rgba(230, 57, 70, 0.4);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .alert-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar-sm {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #23202a;
+    }
+
+    .avatar-sm img, .avatar-lg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .alert-info h3 {
+      margin: 0 0 3px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .alert-info p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .stars-inline {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    /* Feed Cards */
+    .feed-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 11px;
+    }
+
+    .feed-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .feed-author {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .feed-time {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .feed-body {
+      margin: 0 0 8px;
+      font-size: 14px;
+      line-height: 1.4;
+      color: #dcd5e8;
+    }
+
+    .feed-meta {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Medium Profile / Product Review Page */
+    .profile-hero {
+      background: linear-gradient(180deg, #1b1524 0%, #131019 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .avatar-lg {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      margin: 0 auto 12px;
+      overflow: hidden;
+      box-shadow: 0 0 22px rgba(245, 185, 66, 0.28);
+      background: #23202a;
+    }
+
+    .verified-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(245, 185, 66, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(245, 185, 66, 0.4);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .profile-name {
+      margin: 0 0 4px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .profile-sub {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .rating-big {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .rating-num {
+      font-size: 28px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .rating-stars {
+      font-size: 20px;
+      color: var(--gold);
+      letter-spacing: 2px;
+    }
+
+    .rating-count {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .eta-banner {
+      background: rgba(230, 57, 70, 0.14);
+      border: 1px solid rgba(230, 57, 70, 0.4);
+      color: #ff858e;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .spec-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .spec-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .spec-lbl {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #e63946, #b81d2a);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Review Cards */
+    .review-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .review-card.zero-review {
+      background: linear-gradient(145deg, #2b1015, #180d12);
+      border: 2px solid #e63946;
+      box-shadow: 0 0 22px rgba(230, 57, 70, 0.35);
+    }
+
+    .review-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .reviewer-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .review-stars {
+      color: var(--gold);
+      font-size: 14px;
+      letter-spacing: 1px;
+    }
+
+    .zero-badge {
+      display: inline-block;
+      background: #e63946;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .review-text {
+      margin: 6px 0 6px;
+      font-size: 15px;
+      line-height: 1.4;
+      color: #ede8f5;
+    }
+
+    .review-card.zero-review .review-text {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .review-date {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Review Composer Screen */
+    .composer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .composer-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 4px;
+    }
+
+    .composer-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+
+    .score-picker {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .score-btn {
+      padding: 10px 0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .score-btn.selected {
+      background: var(--accent);
+      border-color: #ff6b76;
+      color: #fff;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .score-display {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--accent);
+      margin-bottom: 14px;
+      letter-spacing: 0.5px;
+    }
+
+    .review-input {
+      width: 100%;
+      min-height: 110px;
+      background: #0e0b12;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.45;
+      resize: none;
+      margin-bottom: 14px;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    .review-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Android Push Notification Banner */
+    #push-banner {
+      position: fixed;
+      top: calc(10px + var(--safe-top));
+      left: 50%;
+      transform: translate(-50%, -150%);
+      width: calc(100% - 20px);
+      max-width: 456px;
+      background: rgba(26, 21, 33, 0.98);
+      border: 1px solid rgba(230, 57, 70, 0.7);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+      z-index: 100;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    #push-banner.show {
+      transform: translate(-50%, 0);
+    }
+
+    .push-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .push-app {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      color: #ff6b76;
+      letter-spacing: 0.4px;
+    }
+
+    .push-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .push-body {
+      font-size: 13px;
+      color: #d7cfe4;
+    }
+
+    /* Modals & Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      padding: 16px 16px calc(20px + var(--safe-bottom));
+      max-height: 82vh;
+      overflow-y: auto;
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 99px;
+      background: #3d334c;
+      margin: 0 auto 14px;
+    }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .lang-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 13px 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .lang-option.active {
+      border-color: var(--accent);
+      background: rgba(230, 57, 70, 0.14);
+    }
+
+    /* Crew Drawer Buttons */
+    .crew-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .crew-btn {
+      padding: 11px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .crew-btn.danger {
+      background: rgba(230, 57, 70, 0.2);
+      border-color: var(--accent);
+      color: #ff858e;
+    }
+
+    .crew-btn.active-toggle {
+      background: rgba(46, 204, 113, 0.2);
+      border-color: var(--green);
+      color: #6ff7a7;
+    }
+
+    /* Subtle discreet trigger dot on home screen */
+    #discreet-ping {
+      position: fixed;
+      right: 12px;
+      bottom: calc(12px + var(--safe-bottom));
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: transparent;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      cursor: pointer;
+    }
+
+    #discreet-ping::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* In-app Toast */
+    #toast {
+      position: fixed;
+      bottom: calc(24px + var(--safe-bottom));
+      left: 50%;
+      transform: translate(-50%, 100px);
+      background: #231d2d;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 300;
+      transition: transform 0.25s ease;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div id="header-left" class="brand" role="button" aria-label="HauntDoor">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/>
+          </svg>
+        </div>
+        <div class="brand-name">Haunt<span>Door</span></div>
+      </div>
+
+      <button id="lang-btn" class="lang-pill" type="button">
+        <span>🌐</span>
+        <span id="lang-label">Español</span>
+        <span>▾</span>
+      </button>
+    </header>
+
+    <!-- SCREEN 1: HOME FEED -->
+    <main id="screen-home" class="screen active">
+      <div class="loc-bar">
+        <div class="loc-left">
+          <span class="live-dot"></span>
+          <span>1977 Banana House • Sector 4</span>
+        </div>
+        <span class="loc-tag">2 Spirits Online</span>
+      </div>
+
+      <div id="home-alert-slot"></div>
+
+      <div class="sec-title">
+        <span>Neighborhood Activity</span>
+        <span>Nearby</span>
+      </div>
+
+      <div class="feed-card">
+        <div class="feed-head">
+          <span class="feed-author">Poltergeist_Pete</span>
+          <span class="feed-time">12m ago</span>
+        </div>
+        <p class="feed-body">Heads up: real estate agent just showed the Elm St. duplex. Buyers didn't even flinch when I rattled the radiator. Rough market out here.</p>
+        <div class="feed-meta">
+          <span>👻 14 Haunts</span>
+          <span>💬 6 Replies</span>
+        </div>
+      </div>
+
+      <div class="feed-card">
+        <div class="feed-head">
+          <span class="feed-author">Victorian_Child_99</span>
+          <span class="feed-time">41m ago</span>
+        </div>
+        <p class="feed-body">Anyone know a good vocal coach? My hallway giggling is starting to sound more like asthma.</p>
+        <div class="feed-meta">
+          <span>👻 29 Haunts</span>
+          <span>💬 11 Replies</span>
+        </div>
+      </div>
+
+      <div class="feed-card">
+        <div class="feed-head">
+          <span class="feed-author">Basement_Banshee</span>
+          <span class="feed-time">2h ago</span>
+        </div>
+        <p class="feed-body">ALERT: Teenagers with a Ouija board on 4th Ave. False alarm—they spelled "pizza" and left.</p>
+        <div class="feed-meta">
+          <span>👻 52 Haunts</span>
+          <span>💬 19 Replies</span>
+        </div>
+      </div>
+
+      <button id="discreet-ping" type="button" aria-label="Trigger Alert"></button>
+    </main>
+
+    <!-- SCREEN 2: MEDIUM PRODUCT-REVIEW PAGE -->
+    <main id="screen-profile" class="screen">
+      <div class="profile-hero">
+        <div class="avatar-lg" id="profile-avatar-lg"></div>
+        <div class="verified-chip">★ VERIFIED 5-STAR SEER</div>
+        <h1 class="profile-name">Mike Raftey</h1>
+        <p class="profile-sub">Certified Paranormal Medium • Local Legend</p>
+
+        <div class="rating-big">
+          <span class="rating-num">5.0</span>
+          <span class="rating-stars">★★★★★</span>
+          <span class="rating-count" id="review-count-label">(128 Reviews)</span>
+        </div>
+
+        <div class="eta-banner">📍 INCOMING: 5 mins away — 1977 Banana House</div>
+
+        <div class="specs-grid">
+          <div class="spec-box">
+            <div class="spec-val">99%</div>
+            <div class="spec-lbl">Aura Sight</div>
+          </div>
+          <div class="spec-box">
+            <div class="spec-val">5.0 ★</div>
+            <div class="spec-lbl">Third Eye</div>
+          </div>
+          <div class="spec-box">
+            <div class="spec-val">PRO</div>
+            <div class="spec-lbl">Film Crew</div>
+          </div>
+        </div>
+
+        <button id="open-composer-btn" class="btn-primary" type="button">Leave a Review</button>
+      </div>
+
+      <div class="sec-title">
+        <span>Spirit Reviews</span>
+        <span>Most Recent</span>
+      </div>
+
+      <div id="reviews-list"></div>
+    </main>
+
+    <!-- SCREEN 3: LEAVE A REVIEW (0/10) -->
+    <main id="screen-composer" class="screen">
+      <div class="composer-card">
+        <h2 class="composer-title">Rate Mike Raftey</h2>
+        <p class="composer-sub">Warn other neighborhood spirits about this medium.</p>
+
+        <div class="score-display" id="score-display">0 / 10</div>
+
+        <div class="score-picker" id="score-picker"></div>
+
+        <textarea
+          id="review-textarea"
+          class="review-input"
+          placeholder="Tap here to write your review..."
+        ></textarea>
+
+        <button id="submit-review-btn" class="btn-primary" type="button">Post Review</button>
+        <div style="height: 8px;"></div>
+        <button id="cancel-composer-btn" class="btn-secondary" type="button">Cancel</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Android-style Push Notification -->
+  <div id="push-banner" role="button" aria-label="Incoming Medium Notification">
+    <div class="push-head">
+      <span class="push-app">👻 HAUNTDOOR • ALERT</span>
+      <span>now</span>
+    </div>
+    <div class="push-title">INCOMING MEDIUM — 5 mins out</div>
+    <div class="push-body">Mike Raftey (5.0 ★) is headed to 1977 Banana House. Tap to view reviews.</div>
+  </div>
+
+  <!-- Language Modal -->
+  <div id="lang-modal" class="modal-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span>Select Language</span>
+        <span style="font-size:12px; color:var(--muted);">HauntDoor</span>
+      </div>
+      <div id="lang-list"></div>
+    </div>
+  </div>
+
+  <!-- Hidden Crew Drawer (Triple-Tap Logo) -->
+  <div id="crew-modal" class="modal-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span>🎬 Crew / Take Controls</span>
+        <button id="close-crew-btn" class="crew-btn" style="padding:6px 12px;" type="button">Done</button>
+      </div>
+
+      <div class="sec-title" style="margin-top:0;">Cue Triggers</div>
+      <div class="crew-grid">
+        <button id="crew-ping-now" class="crew-btn" type="button">🔔 Ping Now</button>
+        <button id="crew-ping-3s" class="crew-btn" type="button">⏱ Ping in 3s</button>
+        <button id="crew-go-home" class="crew-btn" type="button">🏠 Home Feed</button>
+        <button id="crew-go-profile" class="crew-btn" type="button">★ Mike 5-Star</button>
+        <button id="crew-go-composer" class="crew-btn" type="button">✍️ 0/10 Composer</button>
+        <button id="crew-reset" class="crew-btn danger" type="button">🔄 Reset Take</button>
+      </div>
+
+      <div class="sec-title">Prop Settings</div>
+      <div class="crew-grid">
+        <button id="crew-toggle-scripted" class="crew-btn active-toggle" type="button">Auto-Type: ON</button>
+        <button id="crew-toggle-sound" class="crew-btn active-toggle" type="button">Sound: ON</button>
+      </div>
+
+      <div class="sec-title">Mike Raftey Photo (Saved Offline)</div>
+      <div class="crew-grid">
+        <button id="crew-upload-photo" class="crew-btn" type="button">📷 Upload Photo</button>
+        <button id="crew-clear-photo" class="crew-btn" type="button">Reset Photo</button>
+      </div>
+      <input id="photo-file-input" type="file" accept="image/*" style="display:none;" />
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    (function () {
+      /* =========================================================
+         1. INLINE PWA MANIFEST
+         ========================================================= */
+      try {
+        var manifest = {
+          name: "HauntDoor",
+          short_name: "HauntDoor",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#0b090d",
+          theme_color: "#0b090d",
+          icons: [
+            {
+              src: "data:image/svg+xml;utf8," + encodeURIComponent(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#e63946"/><path d="M96 36a52 52 0 0 0-52 52v68l18-16 17 16 17-16 17 16 17-16 18 16V88a52 52 0 0 0-52-52zm-18 46a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm36 0a8 8 0 1 1 0 16 8 8 0 0 1 0-16z" fill="#fff"/></svg>'
+              ),
+              sizes: "192x192",
+              type: "image/svg+xml"
+            }
+          ]
+        };
+        var blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+        document.getElementById("pwa-manifest").setAttribute("href", URL.createObjectURL(blob));
+      } catch (e) {}
+
+      /* =========================================================
+         2. CONSTANTS & DEFAULT DATA
+         ========================================================= */
+      var STORAGE_KEY = "hauntdoor_prop_v1";
+      var SCRIPTED_REVIEW_TEXT = "Dude is clearly blind. Literally hell.";
+      var LANGUAGES = [
+        "Español",
+        "English",
+        "Demon Gibberish",
+        "Ancient Aztec",
+        "Latin",
+        "Français",
+        "日本語"
+      ];
+
+      var DEFAULT_REVIEWS = [
+        {
+          id: "r1",
+          author: "Attic_Abigail",
+          stars: 5,
+          text: "Sensed my grandmother's cat from the driveway. Uncanny third eye. 10/10 would haunt again.",
+          date: "2 days ago",
+          isZero: false
+        },
+        {
+          id: "r2",
+          author: "ShadowMan_84",
+          stars: 5,
+          text: "He looked at my hallway and immediately wept. Finally a real professional who respects the craft.",
+          date: "5 days ago",
+          isZero: false
+        },
+        {
+          id: "r3",
+          author: "Cellar_Dweller",
+          stars: 5,
+          text: "Walked in, felt my cold spot in 3 seconds flat, and gave me full screen time with his camera crew.",
+          date: "1 week ago",
+          isZero: false
+        },
+        {
+          id: "r4",
+          author: "Mirror_Mary",
+          stars: 5,
+          text: "Five stars. Every single review is legit. If Mike Raftey is headed to your house, you're saved.",
+          date: "2 weeks ago",
+          isZero: false
+        }
+      ];
+
+      var FALLBACK_AVATAR_SVG =
+        "data:image/svg+xml;utf8," +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' +
+          '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1d5b66"/><stop offset="100%" stop-color="#8b7a52"/></linearGradient></defs>' +
+          '<rect width="200" height="200" fill="url(#bg)"/>' +
+          '<circle cx="100" cy="84" r="42" fill="#d9a98c"/>' +
+          '<path d="M58 76c2-30 22-46 44-46 25 0 42 16 42 46-12-16-30-22-44-22s-30 6-42 22z" fill="#3a2820"/>' +
+          '<circle cx="84" cy="84" r="4.5" fill="#231815"/><circle cx="116" cy="84" r="4.5" fill="#231815"/>' +
+          '<path d="M74 104c10-8 42-8 52 0-6 10-46 10-52 0z" fill="#4f3324"/>' +
+          '<path d="M46 196c8-36 30-52 54-52s46 16 54 52z" fill="#1b1c24"/>' +
+          '<path d="M62 146c14 14 62 14 76 0l-12 24c-14 8-38 8-52 0z" fill="#c81e2b"/>' +
+          '</svg>'
+        );
+
+      /* =========================================================
+         3. STATE MANAGEMENT (localStorage)
+         ========================================================= */
+      var state = {
+        screen: "home", // home | profile | composer
+        language: "Español",
+        alertTriggered: false,
+        postedZeroReview: false,
+        selectedScore: 0,
+        draftText: "",
+        scriptedMode: true,
+        soundEnabled: true
+      };
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            for (var k in parsed) {
+              if (Object.prototype.hasOwnProperty.call(state, k)) {
+                state[k] = parsed[k];
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      window.addEventListener("visibilitychange", saveState);
+      window.addEventListener("pagehide", saveState);
+
+      /* =========================================================
+         4. INDEXEDDB FOR MIKE RAFTEY PHOTO
+         ========================================================= */
+      var DB_NAME = "HauntDoorMediaDB";
+      var STORE_NAME = "photos";
+      var customPhotoDataUrl = null;
+
+      function openMediaDB(cb) {
+        try {
+          var req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = function (e) {
+            var db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME);
+            }
+          };
+          req.onsuccess = function (e) { cb(null, e.target.result); };
+          req.onerror = function () { cb(new Error("IDB error")); };
+        } catch (e) {
+          cb(e);
+        }
+      }
+
+      function savePhotoToDB(dataUrl, cb) {
+        openMediaDB(function (err, db) {
+          if (err) { if (cb) cb(); return; }
+          var tx = db.transaction(STORE_NAME, "readwrite");
+          tx.objectStore(STORE_NAME).put(dataUrl, "mike_avatar");
+          tx.oncomplete = function () { if (cb) cb(); };
+        });
+      }
+
+      function loadPhotoFromDB(cb) {
+        openMediaDB(function (err, db) {
+          if (err) { cb(null); return; }
+          var tx = db.transaction(STORE_NAME, "readonly");
+          var req = tx.objectStore(STORE_NAME).get("mike_avatar");
+          req.onsuccess = function () { cb(req.result || null); };
+          req.onerror = function () { cb(null); };
+        });
+      }
+
+      function clearPhotoFromDB(cb) {
+        openMediaDB(function (err, db) {
+          if (err) { if (cb) cb(); return; }
+          var tx = db.transaction(STORE_NAME, "readwrite");
+          tx.objectStore(STORE_NAME).delete("mike_avatar");
+          tx.oncomplete = function () { if (cb) cb(); };
+        });
+      }
+
+      function getAvatarSrc() {
+        return customPhotoDataUrl || FALLBACK_AVATAR_SVG;
+      }
+
+      /* =========================================================
+         5. WEB AUDIO API SFX
+         ========================================================= */
+      var audioCtx = null;
+
+      function getAudioCtx() {
+        if (!audioCtx) {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function playPingSound() {
+        if (!state.soundEnabled) return;
+        try {
+          var ctx = getAudioCtx();
+          if (!ctx) return;
+          var now = ctx.currentTime;
+          var notes = [587.33, 880, 659.25];
+          notes.forEach(function (freq, idx) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.09 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.09);
+            osc.stop(now + idx * 0.09 + 0.36);
+          });
+        } catch (e) {}
+      }
+
+      function playTapSound() {
+        if (!state.soundEnabled) return;
+        try {
+          var ctx = getAudioCtx();
+          if (!ctx) return;
+          var now = ctx.currentTime;
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.04);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.055);
+        } catch (e) {}
+      }
+
+      function playPostThud() {
+        if (!state.soundEnabled) return;
+        try {
+          var ctx = getAudioCtx();
+          if (!ctx) return;
+          var now = ctx.currentTime;
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(62, now + 0.18);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } catch (e) {}
+      }
+
+      /* =========================================================
+         6. UI RENDERING
+         ========================================================= */
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2000);
+      }
+
+      function renderHeader() {
+        var left = document.getElementById("header-left");
+        var langBtn = document.getElementById("lang-btn");
+        document.getElementById("lang-label").textContent = state.language;
+
+        if (state.screen === "home") {
+          left.innerHTML =
+            '<div class="brand-icon">' +
+            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/>' +
+            '</svg></div><div class="brand-name">Haunt<span>Door</span></div>';
+          langBtn.style.display = "flex";
+        } else {
+          left.innerHTML =
+            '<button class="back-btn" type="button">← Back</button>';
+          langBtn.style.display = "none";
+        }
+      }
+
+      function renderHomeAlertSlot() {
+        var slot = document.getElementById("home-alert-slot");
+        if (!state.alertTriggered) {
+          slot.innerHTML = "";
+          return;
+        }
+        slot.innerHTML =
+          '<div class="alert-card" id="open-mike-card">' +
+            '<div class="alert-badge">● INCOMING MEDIUM • 5 MINS OUT</div>' +
+            '<div class="alert-row">' +
+              '<div class="avatar-sm"><img src="' + getAvatarSrc() + '" alt="Mike Raftey" /></div>' +
+              '<div class="alert-info">' +
+                '<h3>Mike Raftey</h3>' +
+                '<p>Headed to 1977 Banana House</p>' +
+                '<div class="stars-inline">5.0 ★★★★★ (128 Reviews)</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        var card = document.getElementById("open-mike-card");
+        if (card) {
+          card.addEventListener("click", function () {
+            playTapSound();
+            goToScreen("profile");
+          });
+        }
+      }
+
+      function renderProfile() {
+        document.getElementById("profile-avatar-lg").innerHTML =
+          '<img src="' + getAvatarSrc() + '" alt="Mike Raftey" />';
+
+        var list = document.getElementById("reviews-list");
+        var html = "";
+
+        if (state.postedZeroReview) {
+          document.getElementById("review-count-label").textContent = "(129 Reviews)";
+          html +=
+            '<div class="review-card zero-review">' +
+              '<div class="review-top">' +
+                '<span class="reviewer-name">BananaHouse_Bro1</span>' +
+                '<span class="zero-badge">0 / 10</span>' +
+              '</div>' +
+              '<p class="review-text">' + escapeHtml(state.draftText || SCRIPTED_REVIEW_TEXT) + '</p>' +
+              '<div class="review-date">Just now • Verified Resident Spirit</div>' +
+            '</div>';
+        } else {
+          document.getElementById("review-count-label").textContent = "(128 Reviews)";
+        }
+
+        DEFAULT_REVIEWS.forEach(function (r) {
+          html +=
+            '<div class="review-card">' +
+              '<div class="review-top">' +
+                '<span class="reviewer-name">' + escapeHtml(r.author) + '</span>' +
+                '<span class="review-stars">★★★★★</span>' +
+              '</div>' +
+              '<p class="review-text">' + escapeHtml(r.text) + '</p>' +
+              '<div class="review-date">' + escapeHtml(r.date) + ' • Verified Haunting</div>' +
+            '</div>';
+        });
+
+        list.innerHTML = html;
+      }
+
+      function renderComposer() {
+        var picker = document.getElementById("score-picker");
+        var html = "";
+        for (var i = 0; i <= 10; i++) {
+          var cls = i === state.selectedScore ? "score-btn selected" : "score-btn";
+          html += '<button class="' + cls + '" data-score="' + i + '" type="button">' + i + '</button>';
+        }
+        picker.innerHTML = html;
+        document.getElementById("score-display").textContent = state.selectedScore + " / 10";
+        document.getElementById("review-textarea").value = state.draftText;
+
+        var btns = picker.querySelectorAll(".score-btn");
+        for (var j = 0; j < btns.length; j++) {
+          btns[j].addEventListener("click", function () {
+            playTapSound();
+            state.selectedScore = parseInt(this.getAttribute("data-score"), 10);
+            saveState();
+            renderComposer();
+          });
+        }
+      }
+
+      function renderLanguageModal() {
+        var list = document.getElementById("lang-list");
+        var html = "";
+        LANGUAGES.forEach(function (lang) {
+          var active = lang === state.language ? " active" : "";
+          html +=
+            '<button class="lang-option' + active + '" data-lang="' + escapeHtml(lang) + '" type="button">' +
+              '<span>' + escapeHtml(lang) + '</span>' +
+              '<span>' + (lang === state.language ? "✓" : "") + '</span>' +
+            '</button>';
+        });
+        list.innerHTML = html;
+
+        var opts = list.querySelectorAll(".lang-option");
+        for (var i = 0; i < opts.length; i++) {
+          opts[i].addEventListener("click", function () {
+            playTapSound();
+            state.language = this.getAttribute("data-lang");
+            saveState();
+            renderHeader();
+            closeModal("lang-modal");
+          });
+        }
+      }
+
+      function renderCrewToggles() {
+        var sBtn = document.getElementById("crew-toggle-scripted");
+        sBtn.textContent = "Auto-Type: " + (state.scriptedMode ? "ON" : "OFF");
+        sBtn.className = "crew-btn" + (state.scriptedMode ? " active-toggle" : "");
+
+        var aBtn = document.getElementById("crew-toggle-sound");
+        aBtn.textContent = "Sound: " + (state.soundEnabled ? "ON" : "OFF");
+        aBtn.className = "crew-btn" + (state.soundEnabled ? " active-toggle" : "");
+      }
+
+      function goToScreen(name) {
+        state.screen = name;
+        saveState();
+        var screens = document.querySelectorAll(".screen");
+        for (var i = 0; i < screens.length; i++) {
+          screens[i].classList.remove("active");
+        }
+        var target = document.getElementById("screen-" + name);
+        if (target) {
+          target.classList.add("active");
+          target.scrollTop = 0;
+        }
+        renderHeader();
+        if (name === "home") renderHomeAlertSlot();
+        if (name === "profile") renderProfile();
+        if (name === "composer") renderComposer();
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /* =========================================================
+         7. PUSH NOTIFICATION & AUTO-TYPE
+         ========================================================= */
+      var pushHideTimer = null;
+      var pingDelayTimer = null;
+
+      function triggerNotification() {
+        state.alertTriggered = true;
+        saveState();
+        renderHomeAlertSlot();
+        playPingSound();
+        var banner = document.getElementById("push-banner");
+        banner.classList.add("show");
+        clearTimeout(pushHideTimer);
+        pushHideTimer = setTimeout(function () {
+          banner.classList.remove("show");
+        }, 7000);
+      }
+
+      var autoTypeTimer = null;
+      var isAutoTyping = false;
+
+      function runScriptedAutoType() {
+        if (isAutoTyping) return;
+        isAutoTyping = true;
+        state.selectedScore = 0;
+        state.draftText = "";
+        renderComposer();
+        var ta = document.getElementById("review-textarea");
+        var idx = 0;
+
+        clearInterval(autoTypeTimer);
+        autoTypeTimer = setInterval(function () {
+          if (idx < SCRIPTED_REVIEW_TEXT.length) {
+            state.draftText += SCRIPTED_REVIEW_TEXT.charAt(idx);
+            ta.value = state.draftText;
+            idx++;
+          } else {
+            clearInterval(autoTypeTimer);
+            isAutoTyping = false;
+            saveState();
+          }
+        }, 42);
+      }
+
+      /* =========================================================
+         8. MODALS & EVENT LISTENERS
+         ========================================================= */
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      // Header left: Back button OR Triple-tap Logo for Crew Drawer
+      var logoTapCount = 0;
+      var logoTapTimer = null;
+      document.getElementById("header-left").addEventListener("click", function () {
+        if (state.screen !== "home") {
+          playTapSound();
+          if (state.screen === "composer") {
+            goToScreen("profile");
+          } else {
+            goToScreen("home");
+          }
+          return;
+        }
+        logoTapCount++;
+        clearTimeout(logoTapTimer);
+        logoTapTimer = setTimeout(function () { logoTapCount = 0; }, 550);
+        if (logoTapCount >= 3) {
+          logoTapCount = 0;
+          renderCrewToggles();
+          openModal("crew-modal");
+        }
+      });
+
+      // Language selector
+      document.getElementById("lang-btn").addEventListener("click", function () {
+        playTapSound();
+        renderLanguageModal();
+        openModal("lang-modal");
+      });
+
+      document.getElementById("lang-modal").addEventListener("click", function (e) {
+        if (e.target === this) closeModal("lang-modal");
+      });
+
+      document.getElementById("crew-modal").addEventListener("click", function (e) {
+        if (e.target === this) closeModal("crew-modal");
+      });
+
+      document.getElementById("close-crew-btn").addEventListener("click", function () {
+        closeModal("crew-modal");
+      });
+
+      // Push notification tap -> Mike Raftey profile
+      document.getElementById("push-banner").addEventListener("click", function () {
+        this.classList.remove("show");
+        playTapSound();
+        goToScreen("profile");
+      });
+
+      // Discreet bottom-right dot on home screen triggers notification
+      document.getElementById("discreet-ping").addEventListener("click", function () {
+        triggerNotification();
+      });
+
+      // Profile -> Composer
+      document.getElementById("open-composer-btn").addEventListener("click", function () {
+        playTapSound();
+        goToScreen("composer");
+      });
+
+      // Composer textarea tap -> Auto-type if scriptedMode ON
+      document.getElementById("review-textarea").addEventListener("click", function () {
+        if (state.scriptedMode && state.draftText.length < SCRIPTED_REVIEW_TEXT.length) {
+          this.blur();
+          runScriptedAutoType();
+        }
+      });
+
+      document.getElementById("review-textarea").addEventListener("input", function () {
+        state.draftText = this.value;
+        saveState();
+      });
+
+      // Submit 0/10 Review
+      document.getElementById("submit-review-btn").addEventListener("click", function () {
+        clearInterval(autoTypeTimer);
+        isAutoTyping = false;
+        if (!state.draftText.trim()) {
+          state.draftText = SCRIPTED_REVIEW_TEXT;
+        }
+        state.postedZeroReview = true;
+        saveState();
+        playPostThud();
+        goToScreen("profile");
+        showToast("Review posted: 0/10");
+      });
+
+      document.getElementById("cancel-composer-btn").addEventListener("click", function () {
+        playTapSound();
+        goToScreen("profile");
+      });
+
+      // Crew Drawer Actions
+      document.getElementById("crew-ping-now").addEventListener("click", function () {
+        closeModal("crew-modal");
+        triggerNotification();
+      });
+
+      document.getElementById("crew-ping-3s").addEventListener("click", function () {
+        closeModal("crew-modal");
+        showToast("Notification in 3s...");
+        clearTimeout(pingDelayTimer);
+        pingDelayTimer = setTimeout(triggerNotification, 3000);
+      });
+
+      document.getElementById("crew-go-home").addEventListener("click", function () {
+        closeModal("crew-modal");
+        goToScreen("home");
+      });
+
+      document.getElementById("crew-go-profile").addEventListener("click", function () {
+        closeModal("crew-modal");
+        goToScreen("profile");
+      });
+
+      document.getElementById("crew-go-composer").addEventListener("click", function () {
+        closeModal("crew-modal");
+        goToScreen("composer");
+      });
+
+      document.getElementById("crew-reset").addEventListener("click", function () {
+        clearTimeout(pingDelayTimer);
+        clearInterval(autoTypeTimer);
+        isAutoTyping = false;
+        state.screen = "home";
+        state.language = "Español";
+        state.alertTriggered = false;
+        state.postedZeroReview = false;
+        state.selectedScore = 0;
+        state.draftText = "";
+        saveState();
+        document.getElementById("push-banner").classList.remove("show");
+        closeModal("crew-modal");
+        goToScreen("home");
+        showToast("Reset for Next Take");
+      });
+
+      document.getElementById("crew-toggle-scripted").addEventListener("click", function () {
+        state.scriptedMode = !state.scriptedMode;
+        saveState();
+        renderCrewToggles();
+      });
+
+      document.getElementById("crew-toggle-sound").addEventListener("click", function () {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        renderCrewToggles();
+      });
+
+      // Photo Upload -> IndexedDB
+      document.getElementById("crew-upload-photo").addEventListener("click", function () {
+        document.getElementById("photo-file-input").click();
+      });
+
+      document.getElementById("photo-file-input").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          customPhotoDataUrl = ev.target.result;
+          savePhotoToDB(customPhotoDataUrl, function () {
+            renderHomeAlertSlot();
+            renderProfile();
+            showToast("Mike's photo saved offline");
+          });
+        };
+        reader.readAsDataURL(file);
+        this.value = "";
+      });
+
+      document.getElementById("crew-clear-photo").addEventListener("click", function () {
+        customPhotoDataUrl = null;
+        clearPhotoFromDB(function () {
+          renderHomeAlertSlot();
+          renderProfile();
+          showToast("Photo reset to default");
+        });
+      });
+
+      /* =========================================================
+         9. BOOT
+         ========================================================= */
+      loadState();
+      loadPhotoFromDB(function (savedPhoto) {
+        if (savedPhoto) customPhotoDataUrl = savedPhoto;
+        goToScreen(state.screen || "home");
+      });
+    })();
+  </script>
+</body>
+</html>
